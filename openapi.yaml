@@ -1,0 +1,44 @@
+openapi: 3.0.1
+info:
+  title: GitHub PR Webhook API
+  version: 1.0.0
+  description: API that accepts GitHub pull request webhooks for analysis
+paths:
+  /github/webhook:
+    post:
+      summary: Receive GitHub webhook
+      description: Endpoint to receive GitHub pull request webhooks. Expects GitHub webhook payload.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                pull_request:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                    body:
+                      type: string
+                    user:
+                      type: object
+                      properties:
+                        login:
+                          type: string
+                    changed_files:
+                      type: integer
+                    additions:
+                      type: integer
+                    deletions:
+                      type: integer
+                    diff_url:
+                      type: string
+      responses:
+        '200':
+          description: Successfully processed
+        '403':
+          description: Invalid signature

@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: GitHub PR Webhook Handler (Node.js)
+
+Resources:
+  GitHubWebhookApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      DefinitionBody:
+        openapi: 3.0.1
+        info:
+          title: GitHub PR Webhook API
+          version: 1.0.0
+        paths:
+          /github/webhook:
+            post:
+              x-amazon-apigateway-integration:
+                uri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GitHubWebhookFunction.Arn}/invocations
+                httpMethod: POST
+                type: aws_proxy
+
+  GitHubWebhookFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dist/app.lambdaHandler
+      Runtime: nodejs20.x
+      Timeout: 30
+      MemorySize: 256
+      CodeUri: .
+      Environment:
+        Variables:
+          GITHUB_WEBHOOK_SECRET: "vivek-123"
+          GROQ_API_KEY: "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"
+          GITHUB_TOKEN: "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"
+      Events:
+        ApiRequest:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GitHubWebhookApi
+            Path: /github/webhook
+            Method: post
+
+Outputs:
+  ApiUrl:
+    Description: "Invoke URL for GitHub Webhook"
+    Value: !Sub "https://${GitHubWebhookApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/github/webhook"

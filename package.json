@@ -1,0 +1,40 @@
+{
+  "name": "github-pr-webhook",
+  "version": "1.0.0",
+  "main": "dist/WebhookService.js",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/app.js",
+    "dev": "ts-node src/devServer.ts",
+    "test": "jasmine spec/webhookService.spec.ts --require=ts-node/register",
+    "unittests": "jasmine spec/webhookService.spec.ts --require=ts-node/register",
+    "test:coverage": "c8 npm test",
+    "coverage": "c8 npm test",
+    "test-local": "sam local invoke GitHubWebhookFunction -e events/payload.json --env-vars env.json",
+    "generate:swagger": "echo 'openapi.yaml is the OpenAPI definition for this service'",
+    "sam:build": "sam build",
+    "sam:start": "sam build && sam local start-api --env-vars env.json"
+  },
+  "dependencies": {
+    "@google/genai": "^1.31.0",
+    "@huggingface/inference": "^4.13.4",
+    "express": "^4.18.2",
+    "groq-sdk": "^0.37.0",
+    "node-fetch": "^2.7.0",
+    "swagger-ui-express": "^4.6.3"
+  },
+  "devDependencies": {
+    "@istanbuljs/nyc-config-typescript": "^1.0.2",
+    "@types/express": "^4.17.17",
+    "@types/jasmine": "^5.1.13",
+    "@types/node": "^20.4.2",
+    "@types/node-fetch": "^2.6.4",
+    "c8": "^10.1.3",
+    "jasmine": "^5.13.0",
+    "nyc": "^17.1.0",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.2"
+  }
+}

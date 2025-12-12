@@ -1,0 +1,26 @@
+{
+  "all": true,
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "dist/**",
+    "spec/**",
+    "events/**",
+    "node_modules/**",
+    ".aws-sam/**",
+    "**/*.d.ts",
+    "src/app.ts",
+    "src/devServer.ts"
+  ],
+  "reporter": [
+    "text",
+    "html",
+    "lcov"
+  ],
+  "lines": 75,
+  "statements": 75,
+  "functions": 75,
+  "branches": 75,
+  "check-coverage": true
+}

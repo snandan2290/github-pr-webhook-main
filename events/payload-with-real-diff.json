@@ -1,0 +1,26 @@
+{
+    "body": {
+        "action": "opened",
+        "repository": {
+            "name": "react",
+            "owner": {
+                "login": "facebook"
+            }
+        },
+        "pull_request": {
+            "diff_url": "https://github.com/vivek-gaddipati/ClarityCash/pull/2.diff",
+            "title": "React 18 Release",
+            "body": "Major release with concurrent features, automatic batching, new Suspense features, and more.",
+            "user": { "login": "facebook" },
+            "changed_files": 150,
+            "additions": 5000,
+            "deletions": 2000,
+            "base": {
+                "ref": "v18.0.0"
+            },
+            "head": {
+                "ref": "v18.1.0"
+            }
+        }
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "action": "opened",
+  "number": 7,
+  "pull_request": {
+    "url": "https://api.github.com/repos/vivek-gaddipati/ClarityCash/pulls/7",
+    "id": 3078966594,
+    "node_id": "PR_kwDOPrRMF863hU1C",
+    "html_url": "https://github.com/vivek-gaddipati/ClarityCash/pull/7",
+    "diff_url": "https://github.com/vivek-gaddipati/ClarityCash/pull/7.diff",
+    "patch_url": "https://github.com/vivek-gaddipati/ClarityCash/pull/7.patch",
+    "issue_url": "https://api.github.com/repos/vivek-gaddipati/ClarityCash/issues/7",
+    "number": 7,
+    "state": "open",
+    "locked": false,
+    "title": "Feature/expensetracker",
+    "user": {
+      "login": "vivek-gaddipati"
+    },
+    "body": "Expense tracker with details",
+    "commits": 2,
+    "additions": 2783,
+    "deletions": 5864,
+    "changed_files": 9,
+    "head": {
+      "ref": "feature/expensetracker"
+    },
+    "base": {
+      "ref": "main"
+    }
+  },
+  "repository": {
+    "id": 1052003351,
+    "name": "ClarityCash",
+    "full_name": "vivek-gaddipati/ClarityCash",
+    "private": true,
+    "owner": {
+      "login": "vivek-gaddipati"
+    }
+  }
+}
