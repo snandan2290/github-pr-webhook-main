@@ -30,9 +30,9 @@ Resources:
       CodeUri: .
       Environment:
         Variables:
-          GITHUB_WEBHOOK_SECRET: "vivek-123"
-          GROQ_API_KEY: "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"
-          GITHUB_TOKEN: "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"
+            GITHUB_WEBHOOK_SECRET: "<your-webhook-secret>"
+            GROQ_API_KEY: "<your-groq-api-key>"
+            GITHUB_TOKEN: "<your-github-token>"
       Events:
         ApiRequest:
           Type: Api
