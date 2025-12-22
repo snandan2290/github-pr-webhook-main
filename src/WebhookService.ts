@@ -1,9 +1,9 @@
 import * as crypto from 'crypto';
-import fetch, { Headers } from 'node-fetch';
+// import fetch, { Headers } from 'node-fetch';
 import Groq from 'groq-sdk';
 
-(global as any).fetch = fetch;
-(global as any).Headers = Headers;
+// (global as any).fetch = fetch;
+// (global as any).Headers = Headers;
 
 const SUMMARY_MARKER = '<!-- ai-pr-summary -->';
 
@@ -282,29 +282,40 @@ buildFileTable(files: any[]) {
 	}
 
 	async postInlineComment(
-		body: string,
-		path: string,
-		position: number,
-		commitId: string
+	body: string,
+	path: string,
+	position: number,
+	commitId: string
 	) {
-		const url = `https://api.github.com/repos/${this.owner}/${this.repo}/pulls/${this.prNumber}/comments`;
+	const url = `https://api.github.com/repos/${this.owner}/${this.repo}/pulls/${this.prNumber}/comments`;
 
-		await fetch(url, {
-			method: 'POST',
-			headers: {
-				Accept: 'application/vnd.github+json',
-				Authorization: `token ${this.githubToken}`,
-				'User-Agent': 'GitHub-PR-Webhook',
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({
-				body,
-				path,
-				position,
-				commit_id: commitId,
-			}),
+	const response = await fetch(url, {
+		method: 'POST',
+		headers: {
+		Accept: 'application/vnd.github+json',
+		Authorization: `token ${this.githubToken}`,
+		'User-Agent': 'GitHub-PR-Webhook',
+		'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({
+		body,
+		path,
+		position,
+		commit_id: commitId,
+		}),
+	});
+
+	if (!response.ok) {
+		const err = await response.text();
+		console.error('Inline comment failed', {
+		status: response.status,
+		path,
+		position,
+		err,
 		});
 	}
+	}
+
 
 	async runInlineReview(prFiles: any[], headSha: string) {
 		const existingComments = await this.fetchExistingReviewComments();
@@ -438,24 +449,23 @@ ${analysis.analysis}
 		console.log('Repository info:', payload.repository ? `${payload.repository.owner?.login}/${payload.repository.name}` : 'undefined');
 		console.log('PR number:', payload.pull_request?.number);
 		
-		if (payload.action !== 'opened') {
+		if (!allowedActions.includes(payload.action)) {
 			return {
 				statusCode: 200,
 				body: JSON.stringify({ message: 'Not a PR opened event, ignoring' }),
 			};
 		}
 
+		// ✅ MUST BE HERE — BEFORE ANY LOGGING OR API CALLS
+		this.owner = payload.repository.owner.login;
+		this.repo = payload.repository.name;
+		this.prNumber = payload.pull_request.number;
+		this.githubToken = process.env.GITHUB_TOKEN!;		
+
 		const prTitle = payload.pull_request.title;
 		const prUser = payload.pull_request.user.login;
-		// const prNumber = payload.pull_request.number;
-		const prNumber = this.prNumber;
-		// const owner = payload.repository.owner.login;
-		const owner = this.owner;
-		// const repo = payload.repository.name;
-		const repo = this.repo;
 
-
-		console.log(`PR #${prNumber} Created: ${prTitle} by ${prUser}`);
+		console.log(`PR #${this.prNumber} Created: ${prTitle} by ${prUser}`);
 
 		try {
 			const analysis = await this.analyzePRWithRAG(payload.pull_request, payload.repository);
@@ -464,9 +474,9 @@ ${analysis.analysis}
 			// Check if we hit rate limit
 			if (analysis.analysis && analysis.analysis.includes('API quota exceeded')) {
 				await this.postGitHubComment(
-					owner,
-					repo,
-					prNumber,
+					this.owner,
+					this.repo,
+					this.prNumber,
 					`## ⚠️ Rate Limit Exceeded\n\nThe AI code review service has hit its rate limit. Please try again later.`
 				);
 				
@@ -474,7 +484,7 @@ ${analysis.analysis}
 					statusCode: 429,
 					body: JSON.stringify({
 						message: 'Rate limit exceeded but notified on PR',
-						pr: { title: prTitle, author: prUser, number: prNumber }
+						pr: { title: prTitle, author: prUser, number: this.prNumber }
 					}),
 				};
 			}
@@ -485,7 +495,13 @@ ${analysis.analysis}
 				author: prUser,
 			});
 
-			const issueComments = await this.fetchIssueComments();
+			let issueComments: any[] = [];
+
+			try {
+				issueComments = await this.fetchIssueComments();
+			} catch (e) {
+				console.warn('Could not fetch existing issue comments, continuing');
+			}
 			const existingSummary = this.findExistingSummaryComment(issueComments);
 
 			const prFiles = await this.fetchPRFiles();
@@ -494,7 +510,7 @@ ${analysis.analysis}
 
 			const summaryBody = this.formatUpdatedSummaryMarkdown(
 				{
-					number: prNumber,
+					number: this.prNumber,
 					author: prUser,
 					base: payload.pull_request.base.ref,
 					head: payload.pull_request.head.ref,
@@ -514,27 +530,27 @@ ${analysis.analysis}
 			} else {
 				console.log('Creating new AI summary comment');
 				commentPosted = await this.postGitHubComment(
-					owner,
-					repo,
-					prNumber,
+					this.owner,
+					this.repo,
+					this.prNumber,
 					summaryBody
 				);
 			}
 
 
 			if (commentPosted) {
-				return {
-					statusCode: 200,
-					body: JSON.stringify({
-						message: 'PR analyzed and comment posted successfully',
-						pr: {
-							title: prTitle,
-							author: prUser,
-							number: prNumber,
-							repository: `${owner}/${repo}`
-						}
-					}),
-				};
+				try {
+					console.log('Starting inline file-wise review');
+
+					const prFiles = await this.fetchPRFiles();
+					const headSha = payload.pull_request.head.sha;
+
+					await this.runInlineReview(prFiles, headSha);
+
+					console.log('Inline review completed');
+				} catch (inlineError) {
+					console.error('Inline review failed (non-blocking):', inlineError);
+				}
 			} else {
 				return {
 					statusCode: 200,
@@ -543,7 +559,7 @@ ${analysis.analysis}
 						pr: {
 							title: prTitle,
 							author: prUser,
-							number: prNumber
+							number: this.prNumber
 						},
 						analysis: {
 							summary: analysis.analysis,
@@ -563,9 +579,9 @@ ${analysis.analysis}
 			
 			// Try to post error comment to PR
 			await this.postGitHubComment(
-				owner,
-				repo,
-				prNumber,
+				this.owner,
+				this.repo,
+				this.prNumber,
 				`## ❌ Analysis Error\n\nFailed to analyze this PR. Error: ${error instanceof Error ? error.message : 'Unknown error'}`
 			);
 			
@@ -577,7 +593,7 @@ ${analysis.analysis}
 					pr: {
 						title: prTitle,
 						author: prUser,
-						number: prNumber
+						number: this.prNumber
 					}
 				}),
 			};
