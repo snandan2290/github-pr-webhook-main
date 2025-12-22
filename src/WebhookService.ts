@@ -9,6 +9,12 @@ const SUMMARY_MARKER = '<!-- ai-pr-summary -->';
 
 
 export class WebhookService {
+
+	private owner!: string;
+	private repo!: string;
+	private prNumber!: number;
+	private githubToken!: string;
+
 	client: Groq | null;
 
 	constructor() {
@@ -98,8 +104,6 @@ export class WebhookService {
 		return await response.text();
 	}
 
-<<<<<<< Updated upstream
-=======
 	async fetchPRFiles(): Promise<any[]> {
 		const url = `https://api.github.com/repos/${this.owner}/${this.repo}/pulls/${this.prNumber}/files`;
 
@@ -134,24 +138,25 @@ export class WebhookService {
 		};
 	}
 
-	
 buildFileTable(files: any[]) {
-	const header =
-`| File | + | - | Status |
-|------|---|---|--------|`;
+  const header = [
+    '| File | + | - | Status |',
+    '|------|---|---|--------|',
+  ];
 
-	const rows = files.map(f => {
-		const status =
-			f.status === 'added' ? '🟢 added'
-			: f.status === 'removed' ? '🔴 removed'
-			: '🟡 modified';
+  const rows = files.map(f => {
+    const status =
+      f.status === 'added'
+        ? '🟢 added'
+        : f.status === 'removed'
+        ? '🔴 removed'
+        : '🟡 modified';
 
-		return `| \`${f.filename}\` | ${f.additions} | ${f.deletions} | ${status} |`;
-	});
+    return `| \`${f.filename}\` | ${f.additions} | ${f.deletions} | ${status} |`;
+  });
 
-	return [header, ...rows].join('\n');
+  return [...header, ...rows].join('\n');
 }
-
 
 
 	extractChangedLines(file: any): { line: number; content: string }[] {
@@ -333,7 +338,6 @@ buildFileTable(files: any[]) {
 	}
 
 
->>>>>>> Stashed changes
 	async postGitHubComment(owner: string, repo: string, prNumber: number, commentBody: string) {
 		const githubToken = process.env.GITHUB_TOKEN;
 		
@@ -425,14 +429,11 @@ ${analysis.analysis}
 	}
 
 	async processPullRequestEvent(payload: any) {
-<<<<<<< Updated upstream
-=======
 		const allowedActions = [
 			'opened', 
 			'synchronize',
 			'reopened'
 		];
->>>>>>> Stashed changes
 		console.log('Received payload action:', payload.action);
 		console.log('Repository info:', payload.repository ? `${payload.repository.owner?.login}/${payload.repository.name}` : 'undefined');
 		console.log('PR number:', payload.pull_request?.number);
@@ -446,11 +447,6 @@ ${analysis.analysis}
 
 		const prTitle = payload.pull_request.title;
 		const prUser = payload.pull_request.user.login;
-<<<<<<< Updated upstream
-		const prNumber = payload.pull_request.number;
-		const owner = payload.repository.owner.login;
-		const repo = payload.repository.name;
-=======
 		// const prNumber = payload.pull_request.number;
 		const prNumber = this.prNumber;
 		// const owner = payload.repository.owner.login;
@@ -458,7 +454,6 @@ ${analysis.analysis}
 		// const repo = payload.repository.name;
 		const repo = this.repo;
 
->>>>>>> Stashed changes
 
 		console.log(`PR #${prNumber} Created: ${prTitle} by ${prUser}`);
 
@@ -630,26 +625,26 @@ ${analysis.analysis}
 	}
 
 formatUpdatedSummaryMarkdown(
-	pr: {
-		number: number;
-		author: string;
-		base: string;
-		head: string;
-	},
-	stats: {
-		totalFiles: number;
-		totalAdditions: number;
-		totalDeletions: number;
-	},
-	fileTable: string,
-	aiReview: string
+  pr: {
+    number: number;
+    author: string;
+    base: string;
+    head: string;
+  },
+  stats: {
+    totalFiles: number;
+    totalAdditions: number;
+    totalDeletions: number;
+  },
+  fileTable: string,
+  aiReview: string
 ) {
-	const updatedAt = new Date().toLocaleString('en-IN', {
-		timeZone: 'Asia/Kolkata',
-	});
+  const updatedAt = new Date().toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+  });
 
-	return `
-### 🤖 AI PR Review Summary
+  return (
+`### 🤖 AI PR Review Summary
 ${SUMMARY_MARKER}
 
 _Last updated: **${updatedAt}**_
@@ -665,19 +660,16 @@ _Last updated: **${updatedAt}**_
 ---
 
 #### 📂 File-wise Changes
-
 ${fileTable}
 
 ---
 
 #### 🧠 AI Review Insights
-
 ${aiReview}
 
 ---
-
-_Powered by Groq Llama 3.3 70B_
-`;
+_Powered by Groq Llama 3.3 70B_`
+  );
 }
 
 

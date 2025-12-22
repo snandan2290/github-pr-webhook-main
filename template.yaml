@@ -30,15 +30,9 @@ Resources:
       CodeUri: .
       Environment:
         Variables:
-<<<<<<< Updated upstream
-            GITHUB_WEBHOOK_SECRET: "<your-webhook-secret>"
-            GROQ_API_KEY: "<your-groq-api-key>"
-            GITHUB_TOKEN: "<your-github-token>"
-=======
             GITHUB_WEBHOOK_SECRET: "nandanb#123"
-            GROQ_API_KEY: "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"
-            GITHUB_TOKEN: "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"
->>>>>>> Stashed changes
+            GROQ_API_KEY: "your groq api key"
+            GITHUB_TOKEN: "your github token"
       Events:
         ApiRequest:
           Type: Api
