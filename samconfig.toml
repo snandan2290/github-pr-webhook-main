@@ -1,10 +1,9 @@
 version = 0.1
 
 [default.deploy.parameters]
-stack_name = "pr-commit-stack"
+stack_name = "pr-commit-stack-scm-agnostic"
 resolve_s3 = true
-s3_prefix = "pr-commit-stack"
-region = "us-east-1"
+s3_prefix = "pr-commit-stack-scm-agnostic"
 confirm_changeset = true
 capabilities = "CAPABILITY_IAM"
 disable_rollback = true

@@ -1,26 +1,26 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: GitHub PR Webhook Handler (Node.js)
+Description: SCM PR Webhook Handler (Node.js)
 
 Resources:
-  GitHubWebhookApi:
+  ScmWebhookApi:
     Type: AWS::Serverless::Api
     Properties:
       StageName: Prod
       DefinitionBody:
         openapi: 3.0.1
         info:
-          title: GitHub PR Webhook API
+          title: SCM PR Webhook API
           version: 1.0.0
         paths:
-          /github/webhook:
+          /scm/webhook:
             post:
               x-amazon-apigateway-integration:
-                uri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GitHubWebhookFunction.Arn}/invocations
+                uri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ScmWebhookFunction.Arn}/invocations
                 httpMethod: POST
                 type: aws_proxy
 
-  GitHubWebhookFunction:
+  ScmWebhookFunction:
     Type: AWS::Serverless::Function
     Properties:
       Handler: dist/app.lambdaHandler
@@ -30,18 +30,26 @@ Resources:
       CodeUri: .
       Environment:
         Variables:
-            GITHUB_WEBHOOK_SECRET: "nandanb#123"
-            GROQ_API_KEY: "your groq api key"
-            GITHUB_TOKEN: "your github token"
+          # Shared
+          GROQ_API_KEY: "gsk_groq_key"
+          
+          # GitHub
+          GITHUB_WEBHOOK_SECRET: "your_github_webhook_secret"  
+          GITHUB_TOKEN: "github_pat_your_github_token"
+
+          # Bitbucket
+          BITBUCKET_CLIENT_ID: "your_bitbucket_client_id"
+          BITBUCKET_CLIENT_SECRET: "your_bitbucket_client_secret"
+          BITBUCKET_USERNAME: "your_bitbucket_username"  
       Events:
         ApiRequest:
           Type: Api
           Properties:
-            RestApiId: !Ref GitHubWebhookApi
-            Path: /github/webhook
+            RestApiId: !Ref ScmWebhookApi
+            Path: /scm/webhook
             Method: post
 
 Outputs:
   ApiUrl:
-    Description: "Invoke URL for GitHub Webhook"
-    Value: !Sub "https://${GitHubWebhookApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/github/webhook"
+    Description: "Invoke URL for SCM Webhook"
+    Value: !Sub "https://${ScmWebhookApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/scm/webhook"

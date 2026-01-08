@@ -1,12 +1,11 @@
 import { handler } from './WebhookService';
+import { Logger } from './utils/logger';
 
 export const lambdaHandler = async (event: any) => {
-  console.log('Received event:', JSON.stringify(event, null, 2));
-  
+  const logger = new Logger('LambdaHandler');
+  logger.info('Received event:', {Event: JSON.stringify(event, null, 2)});
   const response = await handler(event);
-  
-  console.log('Returning response:', JSON.stringify(response, null, 2));
-  
+  logger.info('Returning response:', {Response: JSON.stringify(response, null, 2)});
   return response;
 };
 
