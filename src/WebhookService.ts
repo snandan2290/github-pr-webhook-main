@@ -172,6 +172,13 @@ export class WebhookService {
       if (!comments.length) continue;
 
       for (const c of comments) {
+        if (
+          c.comment.includes('ONLY valid JSON') ||
+          c.comment.includes('exact format')
+        ) {
+          this.logger.warn('Skipping instruction-echo comment', c);
+          continue;
+        }        
         await adapter.postInlineComment(
           ctx,
           file.filename,
@@ -310,19 +317,43 @@ Provide:
     this.logger.info(`Generating AI inline review for file: ${filename}`);
     if (!this.llm) return [];
 
-    const prompt = `
-  File: ${filename}
+  //   const prompt = `
+  // File: ${filename}
 
-  Changed lines:
-  ${changes.map(c => `Line ${c.line}: ${c.content}`).join('\n')}
+  // Changed lines:
+  // ${changes.map(c => `Line ${c.line}: ${c.content}`).join('\n')}
 
-  Return ONLY valid JSON in this exact format:
-  {
-    "comments": [
-      { "line": number, "comment": "text" }
-    ]
-  }
-  `;
+  // Return ONLY valid JSON in this exact format:
+  // {
+  //   "comments": [
+  //     { "line": number, "comment": "text" }
+  //   ]
+  // }
+  // `;
+
+      const prompt = `
+    You are a senior code reviewer.
+
+    You will receive code changes.  
+    Do NOT repeat the code.  
+    Only return review feedback if something is wrong or can be improved.
+
+    --- CODE CHANGES ---
+    ${changes.map(c => `Line ${c.line}: ${c.content}`).join('\n')}
+    --- END CODE ---
+
+    Respond only in this JSON format:
+
+    {
+      "comments": [
+        { "line": number, "comment": "text" }
+      ]
+    }
+
+    If there are no issues, return:
+    { "comments": [] }
+    `;
+
 
     const res =
       await this.llm.chat.completions.create({

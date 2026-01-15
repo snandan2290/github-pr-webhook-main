@@ -8,6 +8,11 @@ confirm_changeset = true
 capabilities = "CAPABILITY_IAM"
 disable_rollback = true
 image_repositories = []
-
-[default.global.parameters]
 region = "us-east-1"
+parameter_overrides = [
+  "GroqApikey=your_groq_Key",
+  "BitbucketClientId=bitbucket_client_id",
+  "BitbucketClientSecret=your_bitbucket_client_secret",
+  "GitHubToken=github_pat_your_github_token",
+  "GitHubWebhookSecret=your_github_webhook_secret"
+]

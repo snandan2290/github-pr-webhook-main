@@ -2,6 +2,23 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: SCM PR Webhook Handler (Node.js)
 
+Parameters:
+  GroqApikey:
+    Type: String
+    Description: "GROQ API Key for AI code review"
+  GitHubWebhookSecret:
+    Type: String
+    Description: "GitHub Webhook Secret"
+  GitHubToken:
+    Type: String
+    Description: "GitHub Personal Access Token"
+  BitbucketClientId:
+    Type: String
+    Description: "Bitbucket OAuth Client ID"
+  BitbucketClientSecret:
+    Type: String
+    Description: "Bitbucket OAuth Client Secret"
+
 Resources:
   ScmWebhookApi:
     Type: AWS::Serverless::Api
@@ -31,16 +48,15 @@ Resources:
       Environment:
         Variables:
           # Shared
-          GROQ_API_KEY: "gsk_groq_key"
+          GROQ_API_KEY: !Ref GroqApikey
           
           # GitHub
-          GITHUB_WEBHOOK_SECRET: "your_github_webhook_secret"  
-          GITHUB_TOKEN: "github_pat_your_github_token"
+          GITHUB_WEBHOOK_SECRET: !Ref GitHubWebhookSecret
+          GITHUB_TOKEN: !Ref GitHubToken
 
           # Bitbucket
-          BITBUCKET_CLIENT_ID: "your_bitbucket_client_id"
-          BITBUCKET_CLIENT_SECRET: "your_bitbucket_client_secret"
-          BITBUCKET_USERNAME: "your_bitbucket_username"  
+          BITBUCKET_CLIENT_ID: !Ref BitbucketClientId
+          BITBUCKET_CLIENT_SECRET: !Ref BitbucketClientSecret
       Events:
         ApiRequest:
           Type: Api
